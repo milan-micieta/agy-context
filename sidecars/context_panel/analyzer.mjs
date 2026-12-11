@@ -76,6 +76,8 @@ const MODEL_IDS = {
   1526: 'gemini-4-hydrogen-medium',
   1527: 'gemini-4-hydrogen-low',
   1528: 'gemini-4-hydrogen-xhigh',
+  1530: 'gemini-4-hydrogen-high',
+  1533: 'gemini-4-neon-medium',
   1667: 'gemini-pro-orchestrator',
   1669: 'gemini-flash-worker-agy',
   1681: 'gemini-pro-orchestrator-argon',
@@ -227,6 +229,20 @@ function extractEntryModelSlug(bytes, isStep) {
   }
 }
 
+function extractGenMetadataContextLimit(bytes) {
+  if (!(bytes instanceof Uint8Array) || bytes.length === 0) return 0;
+  try {
+    const root = decodeProtoFields(bytes);
+    const data = protoNested(root, 1);
+    const budget = protoNested(data, 9);
+    const windowInfo = protoNested(budget, 10);
+    const limit = protoNum(windowInfo, 4);
+    return limit >= 4096 && limit <= 16_777_216 ? limit : 0;
+  } catch {
+    return 0;
+  }
+}
+
 function formatModelLabel(slug) {
   const id = normalizeModelSlug(slug);
   if (!id) return 'Default model';
@@ -312,6 +328,7 @@ function detectConversationModel(appData, convId) {
   if (hit && hit.fp === fp) return hit.info;
 
   const foundSlugs = [];
+  let reportedContextLimit = 0;
   if (dbSt.isFile && dbSt.size > 0) {
     let db;
     try {
@@ -339,6 +356,9 @@ function detectConversationModel(appData, convId) {
           if (row?.data instanceof Uint8Array) {
             const slug = extractEntryModelSlug(row.data, false);
             if (slug) foundSlugs.push(slug);
+            if (!reportedContextLimit) {
+              reportedContextLimit = extractGenMetadataContextLimit(row.data);
+            }
           }
         }
       }
@@ -364,6 +384,9 @@ function detectConversationModel(appData, convId) {
   }
 
   const info = resolveModelContextLimit(selectedSlug);
+  if (reportedContextLimit > 0) {
+    info.contextLimit = reportedContextLimit;
+  }
   if (convModelCache.size > 200) convModelCache.clear();
   convModelCache.set(convId, { fp, info });
   return info;

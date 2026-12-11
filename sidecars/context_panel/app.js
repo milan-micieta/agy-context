@@ -84,6 +84,7 @@
     const v = Number(n) || 0;
     if (v === 1048576 || v === 1000000) return '1M';
     if (v === 2097152 || v === 2000000) return '2M';
+    if (v === 524288 || v === 512000) return '512k';
     if (v === 200000) return '200k';
     if (v === 131072 || v === 128000) return '128k';
     if (v === 65536) return '64k';
@@ -115,7 +116,33 @@
     window.sidecar?.ui?.toggleConversation?.(convId);
   }
 
+  function switchMainTab(tab) {
+    const next = tab === 'skills' ? 'skills' : tab === 'mcp' ? 'mcp' : 'context';
+    const tabs = [
+      { key: 'context', btn: $('main-tab-context'), panel: $('tab-panel-context') },
+      { key: 'skills', btn: $('main-tab-skills'), panel: $('tab-panel-skills') },
+      { key: 'mcp', btn: $('main-tab-mcp'), panel: $('tab-panel-mcp') },
+    ];
+    for (const t of tabs) {
+      if (!t.btn || !t.panel) continue;
+      const active = t.key === next;
+      t.btn.classList.toggle('on', active);
+      t.btn.setAttribute('aria-selected', String(active));
+      t.panel.hidden = !active;
+    }
+    const modeSwitch = $('skills-mode-switch');
+    if (modeSwitch) modeSwitch.hidden = next !== 'skills';
+  }
+
   function jumpToSection(secId) {
+    if (secId === 'sec-skills') {
+      switchMainTab('skills');
+      return;
+    }
+    if (secId === 'sec-mcp') {
+      switchMainTab('mcp');
+      return;
+    }
     const el = $(secId);
     if (!el || el.classList.contains('hidden')) return;
     el.open = true;
@@ -353,50 +380,9 @@
       })
       .join('');
 
-    // 2. MCP tools (preserve inner server <details> open states)
-    const openServers = new Set(
-      [...$('body-mcp').querySelectorAll('details[open]')].map((el) => el.dataset.server)
-    );
-    $('sec-mcp').classList.toggle('hidden', d.mcpServers.length === 0);
-    if (d.mcpServers.length > 0) visibleSections++;
-    $('count-mcp').textContent = String(d.totalMcpTools);
-    $('body-mcp').innerHTML = d.mcpServers
-      .map((srv) => {
-        const isOpen = openServers.has(srv.name) ? ' open' : '';
-        const statusBadge = srv.disabled
-          ? '<span class="badge warn">disabled</span>'
-          : `<span class="badge">${srv.toolCount} tools</span>`;
-        const toolsHtml = srv.tools
-          .map((t) => {
-            const canOpen = t.path && allowed[t.path];
-            return `
-              <div class="item-row">
-                <div class="item-main">
-                  <span class="item-name">${esc(t.name)}</span>
-                  ${t.loaded ? '<span class="badge loaded">loaded</span>' : ''}
-                </div>
-                <div class="item-right">
-                  <span class="item-tok num">${fmtTok(t.tokens)}</span>
-                  ${canOpen ? `<button type="button" class="open-btn" data-open-file="${esc(t.path)}" title="Open schema">${OPEN_ICON}</button>` : ''}
-                </div>
-              </div>
-            `;
-          })
-          .join('');
-        return `
-          <details class="mcp-server" data-server="${esc(srv.name)}"${isOpen}>
-            <summary>
-              <span class="item-main">
-                <span class="item-name">${esc(srv.name)}</span>
-                ${statusBadge}
-              </span>
-              <span class="item-tok num">${fmtTok(srv.deferredTokens + srv.loadedTokens)} def</span>
-            </summary>
-            <div class="mcp-tools-list">${toolsHtml || '<div class="acc-empty">No cached tool schemas.</div>'}</div>
-          </details>
-        `;
-      })
-      .join('');
+    // 2. MCP tools (handled by dedicated MCP tab; keep legacy accordion hidden)
+    const secMcp = $('sec-mcp');
+    if (secMcp) secMcp.classList.add('hidden');
 
     // 3. Rules & memory
     $('sec-rules').classList.toggle('hidden', d.rules.length === 0);
@@ -421,34 +407,9 @@
       })
       .join('');
 
-    // 4. Skills (loaded first, then sorted by bodyTokens)
-    const sortedSkills = [...d.skills].sort(
-      (a, b) => Number(b.loaded) - Number(a.loaded) || b.bodyTokens - a.bodyTokens
-    );
-    $('sec-skills').classList.toggle('hidden', sortedSkills.length === 0);
-    if (sortedSkills.length > 0) visibleSections++;
-    $('count-skills').textContent = String(sortedSkills.length);
-    $('body-skills').innerHTML = sortedSkills
-      .map((sk) => {
-        const canOpen = sk.path && allowed[sk.path];
-        const tokLabel = sk.loaded
-          ? `${fmtTok(sk.indexTokens)} idx · ${fmtTok(sk.bodyTokens)} read`
-          : `${fmtTok(sk.indexTokens)} idx · ${fmtTok(sk.bodyTokens)} def`;
-        return `
-          <div class="item-row">
-            <div class="item-main">
-              <span class="item-name">${esc(sk.name)}</span>
-              <span class="badge">${esc(sk.scope)}</span>
-              ${sk.loaded ? '<span class="badge loaded">loaded</span>' : ''}
-            </div>
-            <div class="item-right">
-              <span class="item-tok num">${tokLabel}</span>
-              ${canOpen ? `<button type="button" class="open-btn" data-open-file="${esc(sk.path)}" title="Open SKILL.md">${OPEN_ICON}</button>` : ''}
-            </div>
-          </div>
-        `;
-      })
-      .join('');
+    // 4. Skills (handled by dedicated Skills tab; keep legacy accordion hidden)
+    const secSkills = $('sec-skills');
+    if (secSkills) secSkills.classList.add('hidden');
 
     // 5. Agents & subagents
     const agentRows = [];
@@ -612,6 +573,9 @@
     renderVisuals(snap);
     renderCategoryRows(snap);
     renderDetails(snap);
+    for (const fn of contextListeners) {
+      try { fn(snap); } catch {}
+    }
   }
 
   // ---------- Polling ----------
@@ -716,6 +680,24 @@
       poll(true);
     });
   }
+
+  const contextListeners = new Set();
+  window.agyContextBridge = {
+    getContextSkills: () => state.snap?.details?.skills || [],
+    getWorkspaces: () => state.workspaces,
+    refreshContext: () => {
+      state.etag = '';
+      return poll(true);
+    },
+    switchToSkills: () => switchMainTab('skills'),
+    onContextUpdate: (fn) => {
+      if (typeof fn === 'function') contextListeners.add(fn);
+    },
+  };
+
+  $('main-tab-context')?.addEventListener('click', () => switchMainTab('context'));
+  $('main-tab-skills')?.addEventListener('click', () => switchMainTab('skills'));
+  $('main-tab-mcp')?.addEventListener('click', () => switchMainTab('mcp'));
 
   // Initial boot
   (async () => {

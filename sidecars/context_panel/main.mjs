@@ -15,6 +15,24 @@ import {
   listRecentConversations,
   resolveConversationAppData,
 } from './analyzer.mjs';
+import {
+  addMarketplace,
+  getLocalSkillDetail,
+  installSkill,
+  listLocalSkills,
+  listMarketplaces,
+  previewCustomMarketplaceSkill,
+  previewSkill,
+  removeMarketplace,
+  searchOnline,
+  toggleSkill,
+  uploadSkill,
+} from './skills_service.mjs';
+import {
+  getMcpServerDetail,
+  listMcpServers,
+  toggleMcpServer,
+} from './mcp_service.mjs';
 
 const { SidecarApp, Response } = await import('sidecar_sdk').catch(() =>
   import('/Users/ahmetsahin/.gemini/antigravity/lib/node_modules/sidecar_sdk/index.mjs')
@@ -23,9 +41,41 @@ const { SidecarApp, Response } = await import('sidecar_sdk').catch(() =>
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const STATIC = {
   '/styles.css': ['styles.css', 'text/css; charset=utf-8'],
+  '/skills.css': ['skills.css', 'text/css; charset=utf-8'],
   '/app.js': ['app.js', 'application/javascript; charset=utf-8'],
+  '/skills.js': ['skills.js', 'application/javascript; charset=utf-8'],
+  '/mcp.js': ['mcp.js', 'application/javascript; charset=utf-8'],
 };
 const NO_STORE = { 'Cache-Control': 'no-store' };
+
+function uriToPath(raw) {
+  if (!raw || typeof raw !== 'string') return '';
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  if (trimmed.startsWith('file://')) {
+    try {
+      return fileURLToPath(trimmed);
+    } catch {
+      return decodeURIComponent(trimmed.replace(/^file:\/\/\/?/i, ''));
+    }
+  }
+  return trimmed;
+}
+
+function parseWorkspacePaths(raw) {
+  const uris = parseWorkspaceUris(raw);
+  if (uris.length) return uris.map(uriToPath).filter(Boolean);
+  const envRaw = process.env.ANTIGRAVITY_WORKSPACE_PATHS || '';
+  if (!envRaw.trim()) return [];
+  return envRaw.split(/[|;,]/).map(uriToPath).filter(Boolean);
+}
+
+const errRes = (message, status = 400) =>
+  new Response(JSON.stringify({ error: message }), {
+    contentType: 'application/json; charset=utf-8',
+    status,
+    headers: NO_STORE,
+  });
 
 function parseWorkspaceUris(raw) {
   if (!raw || typeof raw !== 'string') return [];
@@ -114,5 +164,120 @@ app.api(
   },
   'GET'
 );
+
+app.api('/api/skills/local', (data) => {
+  try {
+    const workspaces = parseWorkspacePaths(data?.workspaces);
+    const result = listLocalSkills(workspaces);
+    return { ...result, workspaces };
+  } catch (e) {
+    return errRes(e.message, 500);
+  }
+}, 'GET');
+
+app.api('/api/skills/local/detail', (data) => {
+  try {
+    const workspaces = parseWorkspacePaths(data?.workspaces);
+    return getLocalSkillDetail({
+      id: data?.id || '',
+      scope: data?.scope || '',
+      pluginName: data?.pluginName || '',
+      workspacePaths: workspaces,
+    });
+  } catch (e) {
+    return errRes(e.message, 404);
+  }
+}, 'GET');
+
+app.api('/api/skills/search', async (data) => {
+  try {
+    return await searchOnline(data?.q || '');
+  } catch (e) {
+    return errRes(e.message, 500);
+  }
+}, 'GET');
+
+app.api('/api/skills/preview', async (data) => {
+  try {
+    if (data?.custom === 'true' && data?.source && data?.skillId) {
+      return previewCustomMarketplaceSkill(data.source, data.skillId);
+    }
+    return await previewSkill(data?.source, data?.skillId, data?.slug);
+  } catch (e) {
+    return errRes(e.message, 404);
+  }
+}, 'GET');
+
+app.api('/api/skills/upload', (data) => {
+  try {
+    return uploadSkill(data || {});
+  } catch (e) {
+    return errRes(e.message, 400);
+  }
+}, 'POST');
+
+app.api('/api/skills/marketplaces', () => {
+  try {
+    return listMarketplaces();
+  } catch (e) {
+    return errRes(e.message, 500);
+  }
+}, 'GET');
+
+app.api('/api/skills/marketplaces/add', (data) => {
+  try {
+    return addMarketplace(data || {});
+  } catch (e) {
+    return errRes(e.message, 400);
+  }
+}, 'POST');
+
+app.api('/api/skills/marketplaces/remove', (data) => {
+  try {
+    return removeMarketplace(data || {});
+  } catch (e) {
+    return errRes(e.message, 400);
+  }
+}, 'POST');
+
+app.api('/api/skills/toggle', (data) => {
+  try {
+    return toggleSkill(data || {});
+  } catch (e) {
+    return errRes(e.message, 400);
+  }
+}, 'POST');
+
+app.api('/api/skills/install', (data) => {
+  try {
+    return installSkill(data || {});
+  } catch (e) {
+    return errRes(e.message, 400);
+  }
+}, 'POST');
+
+app.api('/api/mcp/list', () => {
+  try {
+    return listMcpServers();
+  } catch (e) {
+    return errRes(e.message, 500);
+  }
+}, 'GET');
+
+app.api('/api/mcp/detail', (data) => {
+  try {
+    return getMcpServerDetail(data?.id || '');
+  } catch (e) {
+    return errRes(e.message, 404);
+  }
+}, 'GET');
+
+app.api('/api/mcp/toggle', (data) => {
+  try {
+    return toggleMcpServer(data || {});
+  } catch (e) {
+    return errRes(e.message, 400);
+  }
+}, 'POST');
 
 app.run();

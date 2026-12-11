@@ -9,8 +9,28 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:ROND,opsz,slnt,wdth,wght@0..100,6..144,-10..0,92..100,100..1000&family=Google+Sans+Code:ital,wght@0,300..800;1,300..800&display=swap">
   <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/skills.css">
 </head>
 <body>
+  <nav class="main-nav" aria-label="Panel sections">
+    <div class="main-tabs" role="tablist" aria-label="Context panel tabs">
+      <button type="button" id="main-tab-context" class="main-tab on" data-main-tab="context" role="tab" aria-selected="true">Context</button>
+      <button type="button" id="main-tab-skills" class="main-tab" data-main-tab="skills" role="tab" aria-selected="false">
+        <span>Skills</span>
+        <span id="main-tab-skills-count" class="main-tab-count num"></span>
+      </button>
+      <button type="button" id="main-tab-mcp" class="main-tab" data-main-tab="mcp" role="tab" aria-selected="false">
+        <span>MCP</span>
+        <span id="main-tab-mcp-count" class="main-tab-count num"></span>
+      </button>
+    </div>
+    <div id="skills-mode-switch" class="main-mode-switch" role="tablist" aria-label="Skills view" hidden>
+      <button type="button" class="mode-btn" data-mode="discover" role="tab" aria-selected="false">Marketplace</button>
+      <button type="button" class="mode-btn on" data-mode="local" role="tab" aria-selected="true">Installed</button>
+    </div>
+  </nav>
+
+  <div id="tab-panel-context" role="tabpanel" aria-labelledby="main-tab-context">
   <div id="loading" class="loading" aria-live="polite" aria-busy="true">
     <div class="skel-head">
       <span class="skel" style="width: 28%; height: 14px"></span>
@@ -160,7 +180,381 @@
       <p id="empty-desc" class="empty-desc">Send a message in this conversation to see its token breakdown.</p>
     </div>
   </section>
+  </div>
+
+  <div id="tab-panel-skills" role="tabpanel" aria-labelledby="main-tab-skills" hidden>
+    <div class="shell">
+      <main id="screen-list" class="screen active">
+
+        <form id="toolbar-form" class="toolbar" role="search">
+          <div class="search-box">
+            <svg class="search-ico" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <circle cx="7" cy="7" r="4.75" />
+              <path d="M10.5 10.5L14 14" stroke-linecap="round" />
+            </svg>
+            <input id="search-input" type="search" placeholder="Search skills..." autocomplete="off" />
+          </div>
+
+          <div id="local-controls" class="toolbar-actions">
+            <button id="filter-trigger" type="button" class="icon-tool-btn" aria-label="Filter skills" title="Filter" aria-haspopup="menu" aria-expanded="false" popovertarget="filter-popover">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path d="M2 3.5h12l-4.5 5.2v3.8l-3 1.5V8.7L2 3.5z" stroke-linejoin="round" />
+              </svg>
+            </button>
+            <div id="filter-popover" class="menu-popover" popover="auto">
+              <div focusgroup="menu nomemory" aria-labelledby="filter-trigger" class="menu-list">
+                <button type="button" class="menu-item active" data-filter="all">All skills</button>
+                <button type="button" class="menu-item" data-filter="enabled">Active only</button>
+                <button type="button" class="menu-item" data-filter="disabled">Disabled only</button>
+                <button type="button" class="menu-item" data-filter="editable">Global &amp; Project</button>
+                <button type="button" class="menu-item" data-filter="system">Builtin &amp; Plugins</button>
+              </div>
+            </div>
+
+            <button id="sort-trigger" type="button" class="icon-tool-btn" aria-label="Sort skills" title="Sort" aria-haspopup="menu" aria-expanded="false" popovertarget="sort-popover">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path d="M5 3v10M5 13l-2.5-2.5M5 13l2.5-2.5M11 13V3M11 3L8.5 5.5M11 3l2.5 2.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+            <div id="sort-popover" class="menu-popover" popover="auto">
+              <div focusgroup="menu nomemory" aria-labelledby="sort-trigger" class="menu-list">
+                <button type="button" class="menu-item active" data-sort="uses">Most used</button>
+                <button type="button" class="menu-item" data-sort="name">Name (A–Z)</button>
+                <button type="button" class="menu-item" data-sort="updated">Recently updated</button>
+                <button type="button" class="menu-item" data-sort="tokens">Token size</button>
+              </div>
+            </div>
+          </div>
+
+          <button id="add-trigger" type="button" class="btn add-btn" aria-haspopup="menu" aria-expanded="false" popovertarget="add-popover">
+            <span>Add</span>
+            <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path d="M3 4.5 6 7.5 9 4.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+          <div id="add-popover" class="menu-popover add-menu" popover="auto">
+            <div focusgroup="menu nomemory" aria-labelledby="add-trigger" class="menu-list">
+              <button type="button" class="menu-item menu-action" data-add-action="upload">
+                <span class="menu-item-lead">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M8 10.5V3M5 5.5 8 2.5l3 3M3 11.5v1.5a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>Upload skill</span>
+                </span>
+              </button>
+              <button type="button" class="menu-item menu-action" data-add-action="create">
+                <span class="menu-item-lead">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 4.5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H6.5L3.5 13.5V11.5H5a2 2 0 0 1-2-2v-5z" stroke-linejoin="round"/></svg>
+                  <span>Create with Antigravity</span>
+                </span>
+              </button>
+              <button type="button" class="menu-item menu-action" data-add-action="marketplace">
+                <span class="menu-item-lead">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M2.5 8h11M8 2.5c1.6 1.6 2.2 3.5 2.2 5.5S9.6 11.9 8 13.5C6.4 11.9 5.8 10 5.8 8S6.4 4.1 8 2.5z"/></svg>
+                  <span>Add marketplace</span>
+                </span>
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <div id="skills-section-label" class="section-sub-label">Most used first</div>
+
+        <dialog id="create-skill-dialog" class="draft-dialog" aria-labelledby="create-skill-title">
+          <form method="dialog" class="draft-form">
+            <h2 id="create-skill-title" class="draft-title">Create with Antigravity</h2>
+            <p class="draft-hint">Edit the prompt before starting a new conversation (nothing is sent until you confirm).</p>
+            <textarea id="create-skill-prompt" class="draft-textarea" rows="3"></textarea>
+            <div class="draft-actions">
+              <button type="button" id="create-skill-copy" class="btn">Copy</button>
+              <div class="draft-actions-right">
+                <button type="button" id="create-skill-cancel" class="btn">Cancel</button>
+                <button type="submit" id="create-skill-send" class="btn primary">Start chat</button>
+              </div>
+            </div>
+          </form>
+        </dialog>
+
+        <dialog id="upload-skill-dialog" class="draft-dialog" aria-labelledby="upload-skill-title">
+          <form method="dialog" class="draft-form">
+            <h2 id="upload-skill-title" class="draft-title">Upload a skill</h2>
+            <div class="info-banner">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 7v4M8 5h.01" stroke-linecap="round"/></svg>
+              <span>Only upload skills you trust. Supported: <code>SKILL.md</code>, <code>.md</code>, <code>.zip</code>, or <code>.skill</code>.</span>
+            </div>
+            <label id="upload-dropzone" class="dropzone">
+              <input id="upload-file-input" type="file" accept=".md,.zip,.skill" hidden />
+              <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M8 10.5V3M5 5.5 8 2.5l3 3M3 11.5v1.5a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span id="upload-dropzone-label">Drag and drop skill file here, or click to browse</span>
+            </label>
+            <select id="upload-scope-select" class="scope-select">
+              <option value="global">Global (~/.gemini/config/skills)</option>
+            </select>
+            <div id="upload-status" class="draft-hint"></div>
+            <div class="draft-actions">
+              <span></span>
+              <div class="draft-actions-right">
+                <button type="button" id="upload-cancel" class="btn">Cancel</button>
+                <button type="submit" id="upload-submit" class="btn primary" disabled>Upload</button>
+              </div>
+            </div>
+          </form>
+        </dialog>
+
+        <dialog id="add-marketplace-dialog" class="draft-dialog" aria-labelledby="add-mp-title">
+          <form method="dialog" class="draft-form">
+            <h2 id="add-mp-title" class="draft-title">Add marketplace</h2>
+            <div class="info-banner">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 7v4M8 5h.01" stroke-linecap="round"/></svg>
+              <span>Only add marketplaces you trust — repository owners can update their skills at any time.</span>
+            </div>
+            <label class="field-label" for="add-mp-input">URL</label>
+            <input id="add-mp-input" class="draft-input" type="text" placeholder="owner/repo or https://github.com/owner/repo" autocomplete="off" />
+            <p class="draft-hint">A GitHub <code>owner/repo</code> or a Git repository URL containing <code>SKILL.md</code> files.</p>
+            <div id="mp-saved-list" class="mp-saved-list"></div>
+            <div id="add-mp-status" class="draft-hint"></div>
+            <div class="draft-actions">
+              <span></span>
+              <div class="draft-actions-right">
+                <button type="button" id="add-mp-cancel" class="btn">Cancel</button>
+                <button type="submit" id="add-mp-sync" class="btn primary">Sync</button>
+              </div>
+            </div>
+          </form>
+        </dialog>
+
+        <div id="list-status" class="status-line"></div>
+        <div id="skill-list" class="skill-list">
+          <div class="status-line">Loading skills...</div>
+        </div>
+      </main>
+
+      <section id="screen-detail" class="screen" hidden>
+        <div class="detail-topbar">
+          <button id="detail-back" type="button" class="back-link">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path d="M10 3.5L5.5 8 10 12.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span id="detail-back-label">Installed skills</span>
+          </button>
+          <button id="detail-open-btn" type="button" class="link-btn" hidden>
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path d="M6.5 3.5H4a1 1 0 0 0-1 1v7.5a1 1 0 0 0 1 1h7.5a1 1 0 0 0 1-1V9.5" stroke-linecap="round" />
+              <path d="M9.5 3H13v3.5M13 3L7.5 8.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span>Open SKILL.md</span>
+          </button>
+        </div>
+
+        <header class="detail-header">
+          <div class="detail-header-left">
+            <div id="detail-icon" class="skill-square lg" aria-hidden="true"></div>
+            <div class="detail-title-wrap">
+              <h1 id="detail-title" class="detail-title">Skill</h1>
+              <div id="detail-sub" class="detail-sub"></div>
+            </div>
+          </div>
+          <div class="detail-header-actions">
+            <button id="detail-primary-btn" type="button" class="btn primary">Add</button>
+          </div>
+        </header>
+
+        <div class="detail-tabs" focusgroup="tablist nomemory" aria-label="Skill details">
+          <button type="button" id="tab-overview" class="detail-tab" role="tab" aria-selected="true" focusgroupstart data-panel="overview">Overview</button>
+          <button type="button" id="tab-contents" class="detail-tab" role="tab" aria-selected="false" data-panel="contents">Contents</button>
+        </div>
+
+        <div id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" tabindex="0">
+          <div class="detail-grid">
+            <div class="detail-main">
+              <div class="stats-card">
+                <div class="stat-col">
+                  <div id="stat-1-label" class="stat-label">Usage</div>
+                  <div id="stat-1-val" class="stat-val num">—</div>
+                  <div id="stat-1-sub" class="stat-sub">runs · 60 days</div>
+                </div>
+                <div class="stat-divider" aria-hidden="true"></div>
+                <div class="stat-col">
+                  <div id="stat-2-label" class="stat-label">Context</div>
+                  <div id="stat-2-val" class="stat-val num">—</div>
+                  <div id="stat-2-sub" class="stat-sub">tokens</div>
+                </div>
+              </div>
+
+              <div class="detail-section">
+                <h2 class="section-label">Description</h2>
+                <p id="detail-desc" class="detail-desc"></p>
+              </div>
+
+              <div id="detail-install-target" class="detail-section" hidden>
+                <h2 class="section-label">Install location</h2>
+                <select id="detail-scope-select" class="scope-select">
+                  <option value="global">Global (~/.gemini/config/skills)</option>
+                </select>
+              </div>
+
+              <div id="detail-security" class="security-box" hidden></div>
+
+              <div id="detail-cats-wrap" class="detail-section">
+                <h2 class="section-label">Categories</h2>
+                <div id="detail-cats" class="cat-list"></div>
+              </div>
+            </div>
+
+            <aside class="meta-card" aria-label="Skill metadata">
+              <div class="meta-block">
+                <div class="meta-label">Source</div>
+                <div id="meta-source" class="meta-val"></div>
+              </div>
+              <div id="meta-plugin-block" class="meta-block" hidden>
+                <div id="meta-plugin-label" class="meta-label">Plugin</div>
+                <div id="meta-plugin" class="meta-val"></div>
+              </div>
+              <div class="meta-block">
+                <div class="meta-label">Connectors &amp; tools</div>
+                <div id="meta-tools" class="meta-val muted"></div>
+              </div>
+            </aside>
+          </div>
+        </div>
+
+        <div id="panel-contents" role="tabpanel" aria-labelledby="tab-contents" hidden="until-found">
+          <div class="contents-inner">
+            <div class="contents-bar">
+              <details id="detail-files-wrap" class="files-disclosure" hidden>
+                <summary id="detail-files-summary">Files</summary>
+                <div id="detail-files" class="file-chips"></div>
+              </details>
+              <div class="segmented sm" role="tablist" aria-label="Content format">
+                <button type="button" class="seg-btn sm on" data-md-view="preview" aria-selected="true">Preview</button>
+                <button type="button" class="seg-btn sm" data-md-view="raw" aria-selected="false">Raw</button>
+              </div>
+            </div>
+            <div id="detail-md" class="md-preview">Loading...</div>
+            <pre id="detail-code" class="code-preview" hidden></pre>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div id="tab-panel-mcp" role="tabpanel" aria-labelledby="main-tab-mcp" hidden>
+    <div class="shell">
+      <main id="mcp-screen-list" class="screen active">
+        <form id="mcp-toolbar-form" class="toolbar" role="search">
+          <div class="search-box">
+            <svg class="search-ico" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <circle cx="7" cy="7" r="4.75" />
+              <path d="M10.5 10.5L14 14" stroke-linecap="round" />
+            </svg>
+            <input id="mcp-search-input" type="search" placeholder="Search MCP servers or tools..." autocomplete="off" />
+          </div>
+
+          <div class="toolbar-actions">
+            <button id="mcp-filter-trigger" type="button" class="icon-tool-btn" aria-label="Filter MCP servers" title="Filter" aria-haspopup="menu" aria-expanded="false" popovertarget="mcp-filter-popover">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path d="M2 3.5h12l-4.5 5.2v3.8l-3 1.5V8.7L2 3.5z" stroke-linejoin="round" />
+              </svg>
+            </button>
+            <div id="mcp-filter-popover" class="menu-popover" popover="auto">
+              <div focusgroup="menu nomemory" aria-labelledby="mcp-filter-trigger" class="menu-list">
+                <button type="button" class="menu-item active" data-filter="all">All servers</button>
+                <button type="button" class="menu-item" data-filter="enabled">Active only</button>
+                <button type="button" class="menu-item" data-filter="disabled">Disabled only</button>
+                <button type="button" class="menu-item" data-filter="global">Global only</button>
+                <button type="button" class="menu-item" data-filter="plugin">Plugins only</button>
+              </div>
+            </div>
+
+            <button id="mcp-sort-trigger" type="button" class="icon-tool-btn" aria-label="Sort MCP servers" title="Sort" aria-haspopup="menu" aria-expanded="false" popovertarget="mcp-sort-popover">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path d="M5 3v10M5 13l-2.5-2.5M5 13l2.5-2.5M11 13V3M11 3L8.5 5.5M11 3l2.5 2.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+            <div id="mcp-sort-popover" class="menu-popover" popover="auto">
+              <div focusgroup="menu nomemory" aria-labelledby="mcp-sort-trigger" class="menu-list">
+                <button type="button" class="menu-item active" data-sort="tools">Most tools</button>
+                <button type="button" class="menu-item" data-sort="tokens">Token size</button>
+                <button type="button" class="menu-item" data-sort="name">Name (A–Z)</button>
+              </div>
+            </div>
+          </div>
+        </form>
+
+        <div id="mcp-section-label" class="section-sub-label">Most tools first</div>
+        <div id="mcp-list-status" class="status-line"></div>
+        <div id="mcp-list" class="skill-list">
+          <div class="status-line">Loading MCP servers...</div>
+        </div>
+      </main>
+
+      <section id="mcp-screen-detail" class="screen" hidden>
+        <div class="detail-topbar">
+          <button id="mcp-detail-back" type="button" class="back-link">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path d="M10 3.5L5.5 8 10 12.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span>MCP servers</span>
+          </button>
+          <button id="mcp-detail-open-btn" type="button" class="link-btn" hidden>
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path d="M6.5 3.5H4a1 1 0 0 0-1 1v7.5a1 1 0 0 0 1 1h7.5a1 1 0 0 0 1-1V9.5" stroke-linecap="round" />
+              <path d="M9.5 3H13v3.5M13 3L7.5 8.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span id="mcp-detail-open-label">Open file</span>
+          </button>
+        </div>
+
+        <header class="detail-header">
+          <div class="detail-header-left">
+            <div id="mcp-detail-icon" class="skill-square lg" aria-hidden="true"></div>
+            <div class="detail-title-wrap">
+              <h1 id="mcp-detail-title" class="detail-title">Server</h1>
+              <div id="mcp-detail-sub" class="detail-sub"></div>
+            </div>
+          </div>
+          <div class="detail-header-actions">
+            <button id="mcp-detail-primary-btn" type="button" class="btn">Disable</button>
+          </div>
+        </header>
+
+        <div class="stats-card">
+          <div class="stat-col">
+            <div class="stat-label">Tools</div>
+            <div id="mcp-stat-tools" class="stat-val num">—</div>
+            <div class="stat-sub">registered schemas</div>
+          </div>
+          <div class="stat-divider" aria-hidden="true"></div>
+          <div class="stat-col">
+            <div class="stat-label">Schema size</div>
+            <div id="mcp-stat-tokens" class="stat-val num">—</div>
+            <div id="mcp-stat-tokens-sub" class="stat-sub">deferred tokens</div>
+          </div>
+        </div>
+
+        <div class="detail-tabs" focusgroup="tablist nomemory" aria-label="MCP server details">
+          <button type="button" id="mcp-tab-tools" class="detail-tab" role="tab" aria-selected="true" focusgroupstart>Tools</button>
+          <button type="button" id="mcp-tab-inst" class="detail-tab" role="tab" aria-selected="false" hidden>Instructions</button>
+        </div>
+
+        <div id="mcp-panel-tools" role="tabpanel" aria-labelledby="mcp-tab-tools">
+          <div class="search-box mcp-tool-search">
+            <svg class="search-ico" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <circle cx="7" cy="7" r="4.75" />
+              <path d="M10.5 10.5L14 14" stroke-linecap="round" />
+            </svg>
+            <input id="mcp-tool-filter" type="search" placeholder="Filter tools..." autocomplete="off" />
+          </div>
+          <div id="mcp-tools-container" class="mcp-tool-list"></div>
+        </div>
+
+        <div id="mcp-panel-inst" role="tabpanel" aria-labelledby="mcp-tab-inst" hidden>
+          <pre id="mcp-inst-code" class="code-preview"></pre>
+        </div>
+      </section>
+    </div>
+  </div>
 
   <script src="/app.js"></script>
+  <script src="/skills.js"></script>
+  <script src="/mcp.js"></script>
 </body>
 </html>

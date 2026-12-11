@@ -1,5 +1,8 @@
 # Context for Antigravity
 
+> **Fork attribution:** Based on [`ahmetdotsh/agy-context`](https://github.com/ahmetdotsh/agy-context) by [@ahmetdotsh](https://github.com/ahmetdotsh) (MIT License).
+> Extended with real conversation context-window limit detection, an integrated **Skills** manager (Installed, Marketplace, Upload `.md`/`.zip`/`.skill`, Custom Git Marketplaces, Create with Antigravity), an integrated **MCP** server & tool inspector/toggler, and native Antigravity theme token alignment.
+
 Inspect your live Antigravity context window in real time from a native sidecar panel, with zero extra LLM calls or token overhead.
 
 ![Context panel preview](assets/preview.png)
@@ -7,7 +10,7 @@ Inspect your live Antigravity context window in real time from a native sidecar 
 ## Install
 
 ```bash
-agy plugin install https://github.com/ahmetdotsh/agy-context
+agy plugin install https://github.com/milan-micieta/agy-context
 ```
 
 ## Features
